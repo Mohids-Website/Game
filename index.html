@@ -477,8 +477,8 @@
   <!-- Screen 4: Result -->
   <section class="screen" id="screen-result">
     <div class="card">
-      <h1 id="result-heading">😂 I knew it!</h1>
-      <p id="result-sub">Thanks for playing!</p>
+      <h1 id="result-heading">😂 Tu Mera Puttar Chutti Kar !</h1>
+      <p id="result-sub">Chal Jul Aga !</p>
       <button class="btn" id="restart-btn">🔄 Restart</button>
     </div>
   </section>
@@ -779,10 +779,10 @@
   /* ================= NO button -> celebration ================= */
   btnNo.addEventListener('click', function(){
     triggerCelebration();
-    questionHeading.textContent = "😂 I knew it!";
+    questionHeading.textContent = "😂 Tu Mera Puttar Chutti Kar !";
     setTimeout(function(){
-      resultHeading.textContent = "😂 I knew it!";
-      resultSub.textContent = "Thanks for playing, " + state.userName + "!";
+      resultHeading.textContent = "😂 Tu Mera Puttar Chutti Kar !";
+      resultSub.textContent = "Chal Jul Aga , " + state.userName + "!";
       showScreen('result');
     }, 1200);
   });
