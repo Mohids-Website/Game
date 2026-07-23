@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Are You A Boy? 👀</title>
+<style>
+  :root{
+    --bg-1:#0a0a16;
+    --bg-2:#0f0c22;
+    --neon-blue:#4fd8ff;
+    --neon-blue-2:#2b7fff;
+    --neon-purple:#a06bff;
+    --neon-purple-2:#7c3aed;
+    --glass:rgba(255,255,255,0.06);
+    --glass-border:rgba(255,255,255,0.14);
+    --text-hi:#f3f2ff;
+    --text-lo:#b9b6d6;
+    --danger:#ff5c7a;
+    --success:#3ee08a;
+    --font-display:'Clash','Segoe UI',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 20% 20%, var(--bg-2), var(--bg-1) 60%);
+    font-family:var(--font-body);
+    color:var(--text-hi);
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- Background ---------- */
+  #bg-layer{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(70px);
+    opacity:0.55;
+    will-change:transform;
+  }
+  .blob.b1{
+    width:38vmax;height:38vmax;
+    background:radial-gradient(circle at 30% 30%, var(--neon-blue-2), transparent 70%);
+    top:-10%; left:-10%;
+    animation:drift1 22s ease-in-out infinite;
+  }
+  .blob.b2{
+    width:32vmax;height:32vmax;
+    background:radial-gradient(circle at 60% 40%, var(--neon-purple-2), transparent 70%);
+    bottom:-15%; right:-10%;
+    animation:drift2 26s ease-in-out infinite;
+  }
+  .blob.b3{
+    width:24vmax;height:24vmax;
+    background:radial-gradient(circle at 50% 50%, var(--neon-blue), transparent 70%);
+    top:40%; left:60%;
+    animation:drift3 30s ease-in-out infinite;
+    opacity:0.35;
+  }
+
+  @keyframes drift1{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(8vw,10vh) scale(1.15);}
+  }
+  @keyframes drift2{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-10vw,-6vh) scale(1.1);}
+  }
+  @keyframes drift3{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-6vw,8vh) scale(0.9);}
+  }
+
+  #particles{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+  }
+  .particle{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.5);
+    box-shadow:0 0 6px rgba(255,255,255,0.6);
+    animation:floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0); opacity:0;}
+    10%{opacity:0.8;}
+    90%{opacity:0.5;}
+    100%{transform:translateY(-110vh) translateX(20px); opacity:0;}
+  }
+
+  /* ---------- Layout ---------- */
+  .app{
+    position:relative;
+    z-index:2;
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.55s ease;
+  }
+  .screen.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .card{
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border-radius:28px;
+    padding:48px 40px;
+    max-width:480px;
+    width:100%;
+    text-align:center;
+    box-shadow:
+      0 8px 40px rgba(0,0,0,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    position:relative;
+  }
+
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--neon-blue);
+    font-weight:600;
+    margin-bottom:10px;
+    opacity:0.85;
+  }
+
+  h1{
+    font-family:var(--font-display);
+    font-size:clamp(28px,6vw,42px);
+    margin:0 0 12px 0;
+    font-weight:800;
+    background:linear-gradient(120deg,var(--neon-blue) 10%, var(--neon-purple) 90%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    letter-spacing:-0.02em;
+  }
+
+  p.subtitle{
+    color:var(--text-lo);
+    font-size:16px;
+    margin:0 0 28px 0;
+    line-height:1.5;
+  }
+
+  /* ---------- Inputs / Buttons ---------- */
+  input[type="text"]{
+    width:100%;
+    padding:16px 18px;
+    font-size:16px;
+    border-radius:16px;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.05);
+    color:var(--text-hi);
+    outline:none;
+    margin-bottom:20px;
+    font-family:var(--font-body);
+    transition:border-color 0.25s, box-shadow 0.25s;
+  }
+  input[type="text"]::placeholder{color:rgba(255,255,255,0.35);}
+  input[type="text"]:focus{
+    border-color:var(--neon-blue);
+    box-shadow:0 0 0 4px rgba(79,216,255,0.15);
+  }
+
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:16px;
+    padding:16px 28px;
+    border-radius:16px;
+    color:#0a0a16;
+    background:linear-gradient(120deg,var(--neon-blue), var(--neon-purple));
+    box-shadow:0 0 0 rgba(79,216,255,0), 0 6px 24px rgba(124,58,237,0.35);
+    transition:transform 0.18s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+    width:100%;
+  }
+  .btn:hover:not(:disabled){
+    transform:translateY(-2px);
+    box-shadow:0 10px 30px rgba(124,58,237,0.5), 0 0 30px rgba(79,216,255,0.35);
+  }
+  .btn:active:not(:disabled){
+    transform:translateY(0px) scale(0.98);
+  }
+  .btn:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+  .btn:focus-visible{
+    outline:2px solid var(--neon-blue);
+    outline-offset:3px;
+  }
+
+  /* ---------- Screen 2: Greeting ---------- */
+  #screen-greeting h1{
+    font-size:clamp(30px,7vw,48px);
+  }
+
+  /* ---------- Screen 3: Question ---------- */
+  #screen-question{
+    justify-content:flex-start;
+    padding-top:12vh;
+  }
+  .question-wrap{
+    text-align:center;
+    max-width:640px;
+    width:100%;
+    position:relative;
+  }
+  #question-heading{
+    font-family:var(--font-display);
+    font-size:clamp(32px,7vw,56px);
+    font-weight:800;
+    margin:0 0 8px 0;
+    background:linear-gradient(120deg,var(--neon-blue) 10%, var(--neon-purple) 90%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  #status-message{
+    min-height:28px;
+    font-size:16px;
+    font-weight:600;
+    color:var(--neon-blue);
+    margin-bottom:6px;
+    opacity:0;
+    transform:translateY(-4px);
+    transition:opacity 0.25s ease, transform 0.25s ease;
+  }
+  #status-message.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+  #attempt-counter{
+    font-size:13px;
+    color:var(--text-lo);
+    margin-bottom:36px;
+    letter-spacing:0.02em;
+  }
+  #attempt-counter span{
+    color:var(--neon-purple);
+    font-weight:700;
+  }
+
+  .buttons-row{
+    display:flex;
+    gap:24px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    position:relative;
+    min-height:140px;
+  }
+
+  .choice-btn{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:22px;
+    padding:20px 46px;
+    border-radius:20px;
+    border:none;
+    cursor:pointer;
+    letter-spacing:0.02em;
+    transition:transform 0.15s ease, box-shadow 0.25s ease;
+  }
+  .choice-btn:active{transform:scale(0.96);}
+
+  #btn-no{
+    background:linear-gradient(120deg,#ff6b8b,#ff3d63);
+    color:#1a0008;
+    box-shadow:0 0 24px rgba(255,61,99,0.45), 0 8px 24px rgba(0,0,0,0.35);
+  }
+  #btn-no:hover{
+    box-shadow:0 0 36px rgba(255,61,99,0.65), 0 8px 24px rgba(0,0,0,0.35);
+    transform:translateY(-2px);
+  }
+
+  #btn-yes{
+    background:linear-gradient(120deg,#4dffb0,#22e07a);
+    color:#00220f;
+    box-shadow:0 0 24px rgba(34,224,122,0.5), 0 8px 24px rgba(0,0,0,0.35);
+    position:fixed;
+    z-index:50;
+    touch-action:none;
+  }
+
+  #yes-anchor{
+    /* placeholder to reserve layout space where yes button starts */
+    width:180px;
+    height:64px;
+    visibility:hidden;
+  }
+
+  /* ---------- Screen 4: Result ---------- */
+  #screen-result h1{
+    font-size:clamp(30px,7vw,48px);
+  }
+  #result-sub{
+    color:var(--text-lo);
+    font-size:17px;
+    margin-bottom:32px;
+  }
+
+  /* ---------- Confetti / celebration ---------- */
+  #celebration-layer{
+    position:fixed;
+    inset:0;
+    z-index:40;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .confetti-piece{
+    position:absolute;
+    top:-10px;
+    border-radius:2px;
+    animation:confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    0%{transform:translateY(0) rotate(0deg); opacity:1;}
+    100%{transform:translateY(110vh) rotate(720deg); opacity:0.9;}
+  }
+  .float-emoji{
+    position:absolute;
+    bottom:-40px;
+    font-size:28px;
+    animation:emojiFloat linear forwards;
+  }
+  @keyframes emojiFloat{
+    0%{transform:translateY(0) translateX(0) rotate(0deg); opacity:1;}
+    100%{transform:translateY(-115vh) translateX(var(--drift,0px)) rotate(360deg); opacity:0;}
+  }
+
+  /* ---------- Mute toggle ---------- */
+  #mute-toggle{
+    position:fixed;
+    top:18px;
+    right:18px;
+    z-index:60;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    border:1px solid var(--glass-border);
+    background:var(--glass);
+    backdrop-filter:blur(10px);
+    color:var(--text-hi);
+    font-size:18px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.2s ease, background 0.2s ease;
+  }
+  #mute-toggle:hover{transform:scale(1.08);}
+  #mute-toggle:focus-visible{outline:2px solid var(--neon-blue); outline-offset:2px;}
+
+  #kbd-hint{
+    position:fixed;
+    bottom:16px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:12px;
+    color:var(--text-lo);
+    letter-spacing:0.03em;
+    z-index:5;
+    opacity:0.7;
+  }
+  #kbd-hint kbd{
+    background:rgba(255,255,255,0.08);
+    border:1px solid var(--glass-border);
+    border-radius:4px;
+    padding:1px 6px;
+    font-family:inherit;
+  }
+
+  @media (max-width:520px){
+    .card{padding:36px 24px;border-radius:22px;}
+    .buttons-row{gap:16px;}
+    .choice-btn{padding:16px 32px;font-size:18px;}
+    #screen-question{padding-top:16vh;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .blob, .particle, .float-emoji, .confetti-piece{animation:none !important;}
+    .btn, .choice-btn{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="bg-layer">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+<div id="particles"></div>
+<div id="celebration-layer"></div>
+
+<button id="mute-toggle" aria-label="Toggle sound" title="Toggle sound">🔇</button>
+<div id="kbd-hint">Press <kbd>R</kbd> to restart</div>
+
+<div class="app">
+
+  <!-- Screen 1: Welcome -->
+  <section class="screen active" id="screen-welcome">
+    <div class="card">
+      <div class="eyebrow">Step 1 of 3</div>
+      <h1>👋 Welcome!</h1>
+      <p class="subtitle">Before we begin, tell us your name.</p>
+      <input type="text" id="name-input" placeholder="Your name" autocomplete="off" maxlength="30">
+      <button class="btn" id="continue-btn" disabled>Continue</button>
+    </div>
+  </section>
+
+  <!-- Screen 2: Greeting -->
+  <section class="screen" id="screen-greeting">
+    <div class="card">
+      <div class="eyebrow">Step 2 of 3</div>
+      <h1 id="greeting-heading">Hello! 👋</h1>
+      <p class="subtitle">Getting things ready...</p>
+    </div>
+  </section>
+
+  <!-- Screen 3: Question -->
+  <section class="screen" id="screen-question">
+    <div class="question-wrap">
+      <h2 id="question-heading">Are You A Boy?</h2>
+      <div id="status-message"></div>
+      <div id="attempt-counter">Attempts to click Yes: <span id="attempt-count">0</span></div>
+      <div class="buttons-row" id="buttons-row">
+        <div id="yes-anchor"></div>
+        <button class="choice-btn" id="btn-no">🔴 NO</button>
+      </div>
+    </div>
+    <!-- Yes button lives outside the flow so it can be positioned fixed -->
+    <button class="choice-btn" id="btn-yes">🟢 YES</button>
+  </section>
+
+  <!-- Screen 4: Result -->
+  <section class="screen" id="screen-result">
+    <div class="card">
+      <h1 id="result-heading">😂 I knew it!</h1>
+      <p id="result-sub">Thanks for playing!</p>
+      <button class="btn" id="restart-btn">🔄 Restart</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= State ================= */
+  var state = {
+    userName: "",
+    attempts: 0,
+    muted: true,
+    audioCtx: null
+  };
+
+  /* ================= Elements ================= */
+  var screens = {
+    welcome: document.getElementById('screen-welcome'),
+    greeting: document.getElementById('screen-greeting'),
+    question: document.getElementById('screen-question'),
+    result: document.getElementById('screen-result')
+  };
+
+  var nameInput = document.getElementById('name-input');
+  var continueBtn = document.getElementById('continue-btn');
+  var greetingHeading = document.getElementById('greeting-heading');
+  var questionHeading = document.getElementById('question-heading');
+  var statusMessage = document.getElementById('status-message');
+  var attemptCountEl = document.getElementById('attempt-count');
+  var btnYes = document.getElementById('btn-yes');
+  var btnNo = document.getElementById('btn-no');
+  var yesAnchor = document.getElementById('yes-anchor');
+  var buttonsRow = document.getElementById('buttons-row');
+  var resultHeading = document.getElementById('result-heading');
+  var resultSub = document.getElementById('result-sub');
+  var restartBtn = document.getElementById('restart-btn');
+  var muteToggle = document.getElementById('mute-toggle');
+  var celebrationLayer = document.getElementById('celebration-layer');
+  var particlesLayer = document.getElementById('particles');
+
+  var FUNNY_MESSAGES = [
+    "Too slow! 😂",
+    "Catch me first!",
+    "Nope 😎",
+    "Nice try!",
+    "Almost!",
+    "You can't catch me!",
+    "Not happening!",
+    "Try again! 🏃"
+  ];
+
+  /* ================= Screen transitions ================= */
+  function showScreen(name){
+    Object.keys(screens).forEach(function(key){
+      screens[key].classList.toggle('active', key === name);
+    });
+  }
+
+  /* ================= Background particles ================= */
+  function createParticles(count){
+    for(var i=0;i<count;i++){
+      var p = document.createElement('div');
+      p.className = 'particle';
+      var size = Math.random() * 3 + 1.5;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = Math.random() * 100 + 'vw';
+      var duration = Math.random() * 14 + 10;
+      var delay = Math.random() * 14;
+      p.style.animationDuration = duration + 's';
+      p.style.animationDelay = '-' + delay + 's';
+      p.style.bottom = (Math.random() * 20) + 'vh';
+      particlesLayer.appendChild(p);
+    }
+  }
+  createParticles(36);
+
+  /* ================= Tiny pop sound (WebAudio, no assets) ================= */
+  function playPop(){
+    if(state.muted) return;
+    try{
+      if(!state.audioCtx){
+        state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      var ctx = state.audioCtx;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.15);
+    }catch(e){ /* audio not available, fail silently */ }
+  }
+
+  muteToggle.addEventListener('click', function(){
+    state.muted = !state.muted;
+    muteToggle.textContent = state.muted ? '🔇' : '🔊';
+    if(!state.muted && !state.audioCtx){
+      try{ state.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+    }
+  });
+
+  /* ================= Screen 1: Welcome ================= */
+  nameInput.addEventListener('input', function(){
+    continueBtn.disabled = nameInput.value.trim().length === 0;
+  });
+
+  nameInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !continueBtn.disabled){
+      goToGreeting();
+    }
+  });
+
+  continueBtn.addEventListener('click', goToGreeting);
+
+  function goToGreeting(){
+    state.userName = nameInput.value.trim();
+    if(!state.userName) return;
+    showScreen('greeting');
+    greetingHeading.textContent = 'Hello, ' + state.userName + '! 👋';
+    setTimeout(function(){
+      showScreen('question');
+      initQuestionScreen();
+    }, 1000);
+  }
+
+  /* ================= Screen 3: Question / Escaping Yes button ================= */
+  var yesPositioned = false;
+
+  function initQuestionScreen(){
+    state.attempts = 0;
+    attemptCountEl.textContent = '0';
+    statusMessage.classList.remove('show');
+    questionHeading.textContent = 'Are You A Boy?';
+    yesPositioned = false;
+    // place yes button at a sensible starting spot next to No, after layout settles
+    requestAnimationFrame(function(){
+      placeYesInitial();
+    });
+  }
+
+  function getSafeBounds(){
+    var margin = 16;
+    var w = btnYes.offsetWidth || 160;
+    var h = btnYes.offsetHeight || 60;
+    var maxX = window.innerWidth - w - margin;
+    var maxY = window.innerHeight - h - margin;
+    return { margin: margin, w: w, h: h, maxX: Math.max(margin, maxX), maxY: Math.max(margin, maxY) };
+  }
+
+  function rectsOverlap(x1,y1,w1,h1,x2,y2,w2,h2){
+    return !(x1 + w1 < x2 || x2 + w2 < x1 || y1 + h1 < y2 || y2 + h2 < y1);
+  }
+
+  function getNoRect(){
+    var r = btnNo.getBoundingClientRect();
+    return { x:r.left, y:r.top, w:r.width, h:r.height };
+  }
+
+  function getQuestionRect(){
+    var r = questionHeading.getBoundingClientRect();
+    return { x:r.left - 20, y:r.top - 20, w:r.width + 40, h:r.height + 40 };
+  }
+
+  function randomSafePosition(){
+    var b = getSafeBounds();
+    var noRect = getNoRect();
+    var qRect = getQuestionRect();
+    var attempts = 0;
+    var x, y;
+    do{
+      x = b.margin + Math.random() * (b.maxX - b.margin);
+      y = b.margin + Math.random() * (b.maxY - b.margin);
+      attempts++;
+    } while(
+      attempts < 40 &&
+      (rectsOverlap(x,y,b.w,b.h, noRect.x - 24, noRect.y - 24, noRect.w + 48, noRect.h + 48) ||
+       rectsOverlap(x,y,b.w,b.h, qRect.x, qRect.y, qRect.w, qRect.h))
+    );
+    return { x: x, y: y };
+  }
+
+  function placeYesInitial(){
+    var anchorRect = yesAnchor.getBoundingClientRect();
+    btnYes.style.left = anchorRect.left + 'px';
+    btnYes.style.top = anchorRect.top + 'px';
+    yesPositioned = true;
+  }
+
+  var easings = [
+    'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    'cubic-bezier(0.22, 1, 0.36, 1)',
+    'cubic-bezier(0.68, -0.55, 0.27, 1.55)',
+    'cubic-bezier(0.16, 1, 0.3, 1)',
+    'cubic-bezier(0.87, 0, 0.13, 1)'
+  ];
+
+  var escaping = false;
+  function escapeYesButton(){
+    if(escaping) return;
+    escaping = true;
+    var pos = randomSafePosition();
+    var duration = (Math.random() * 0.22 + 0.28).toFixed(2); // 0.28s - 0.5s
+    var easing = easings[Math.floor(Math.random() * easings.length)];
+    btnYes.style.transition = 'left ' + duration + 's ' + easing + ', top ' + duration + 's ' + easing;
+    btnYes.style.left = pos.x + 'px';
+    btnYes.style.top = pos.y + 'px';
+
+    state.attempts++;
+    attemptCountEl.textContent = String(state.attempts);
+    showStatusMessage();
+    playPop();
+
+    setTimeout(function(){ escaping = false; }, duration * 1000);
+  }
+
+  var statusTimer = null;
+  function showStatusMessage(){
+    var msg = FUNNY_MESSAGES[Math.floor(Math.random() * FUNNY_MESSAGES.length)];
+    statusMessage.textContent = msg;
+    statusMessage.classList.add('show');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function(){
+      statusMessage.classList.remove('show');
+    }, 900);
+  }
+
+  function distanceToButton(clientX, clientY, el){
+    var r = el.getBoundingClientRect();
+    var cx = Math.max(r.left, Math.min(clientX, r.right));
+    var cy = Math.max(r.top, Math.min(clientY, r.bottom));
+    var dx = clientX - cx;
+    var dy = clientY - cy;
+    return Math.sqrt(dx*dx + dy*dy);
+  }
+
+  var THRESHOLD = 120;
+  var lastCheck = 0;
+
+  function handlePointerMove(clientX, clientY){
+    if(!screens.question.classList.contains('active') || !yesPositioned) return;
+    var now = performance.now();
+    if(now - lastCheck < 16) return; // ~60fps throttle
+    lastCheck = now;
+    var d = distanceToButton(clientX, clientY, btnYes);
+    if(d < THRESHOLD){
+      escapeYesButton();
+    }
+  }
+
+  window.addEventListener('mousemove', function(e){
+    handlePointerMove(e.clientX, e.clientY);
+  }, { passive: true });
+
+  window.addEventListener('touchmove', function(e){
+    if(e.touches && e.touches.length){
+      handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchstart', function(e){
+    if(e.touches && e.touches.length){
+      var t = e.touches[0];
+      var d = distanceToButton(t.clientX, t.clientY, btnYes);
+      if(d < THRESHOLD + 40){
+        escapeYesButton();
+      }
+    }
+  }, { passive: true });
+
+  // Belt-and-suspenders: hover / focus / click attempts always escape
+  ['mouseenter','pointerdown','click','focus'].forEach(function(evt){
+    btnYes.addEventListener(evt, function(e){
+      e.preventDefault();
+      escapeYesButton();
+    });
+  });
+
+  window.addEventListener('resize', function(){
+    if(screens.question.classList.contains('active') && yesPositioned){
+      // keep it inside viewport bounds on resize
+      var b = getSafeBounds();
+      var currentLeft = parseFloat(btnYes.style.left) || 0;
+      var currentTop = parseFloat(btnYes.style.top) || 0;
+      btnYes.style.left = Math.min(currentLeft, b.maxX) + 'px';
+      btnYes.style.top = Math.min(currentTop, b.maxY) + 'px';
+    }
+  });
+
+  /* ================= NO button -> celebration ================= */
+  btnNo.addEventListener('click', function(){
+    triggerCelebration();
+    questionHeading.textContent = "😂 I knew it!";
+    setTimeout(function(){
+      resultHeading.textContent = "😂 I knew it!";
+      resultSub.textContent = "Thanks for playing, " + state.userName + "!";
+      showScreen('result');
+    }, 1200);
+  });
+
+  function triggerCelebration(){
+    // Confetti pieces
+    var colors = ['#4fd8ff','#a06bff','#3ee08a','#ff5c7a','#ffd166'];
+    for(var i=0;i<60;i++){
+      (function(){
+        var piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        var size = Math.random() * 8 + 6;
+        piece.style.width = size + 'px';
+        piece.style.height = size * 0.4 + 'px';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+        var duration = Math.random() * 1.6 + 1.8;
+        piece.style.animationDuration = duration + 's';
+        piece.style.transform = 'rotate(' + (Math.random()*360) + 'deg)';
+        celebrationLayer.appendChild(piece);
+        setTimeout(function(){ piece.remove(); }, duration * 1000 + 100);
+      })();
+    }
+    // Floating emojis
+    var emojis = ['🎉','✨','🎊','😂','🥳'];
+    for(var j=0;j<20;j++){
+      (function(){
+        var em = document.createElement('div');
+        em.className = 'float-emoji';
+        em.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        em.style.left = Math.random() * 100 + 'vw';
+        em.style.setProperty('--drift', (Math.random()*80 - 40) + 'px');
+        var duration = Math.random() * 2 + 2.2;
+        em.style.animationDuration = duration + 's';
+        celebrationLayer.appendChild(em);
+        setTimeout(function(){ em.remove(); }, duration * 1000 + 100);
+      })();
+    }
+  }
+
+  /* ================= Restart ================= */
+  function restartGame(){
+    celebrationLayer.innerHTML = '';
+    nameInput.value = '';
+    continueBtn.disabled = true;
+    state.userName = '';
+    state.attempts = 0;
+    btnYes.style.transition = 'none';
+    yesPositioned = false;
+    showScreen('welcome');
+    setTimeout(function(){ nameInput.focus(); }, 400);
+  }
+
+  restartBtn.addEventListener('click', restartGame);
+
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'r' || e.key === 'R'){
+      // Avoid hijacking while typing in the name field
+      if(document.activeElement === nameInput) return;
+      restartGame();
+    }
+  });
+
+  /* ================= Init ================= */
+  nameInput.focus();
+
+})();
+</script>
+
+</body>
+</html>
